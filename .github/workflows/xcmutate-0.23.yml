@@ -1,10 +1,7 @@
 name: xcmutate 0.23.0
 on:
-  workflow_dispatch:
-    inputs:
-      time-limit:
-        description: Time limit of the run
-        default: 100m
+  push:
+    branches: [xcmutate-0.23]
 permissions:
   contents: read
 jobs:
@@ -28,7 +25,7 @@ jobs:
         with:
           package: .
           since: none
-          time-limit: ${{ inputs.time-limit }}
+          time-limit: 100m
           artifact-name: xcmutate-reports
       - name: Outputs
         if: always()
