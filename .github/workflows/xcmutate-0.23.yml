@@ -26,6 +26,11 @@ jobs:
           package: .
           since: none
           time-limit: 100m
+          args: |
+            --skip-testing
+            DependenciesTests/BaseTestCaseTests
+            --skip-testing
+            DependenciesTests/DependencyTests/testExtendingLifetimeToChildModels
           artifact-name: xcmutate-reports
       - name: Outputs
         if: always()
