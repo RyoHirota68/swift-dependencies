@@ -27,6 +27,7 @@ jobs:
           since: none
           time-limit: 100m
           artifact-name: xcmutate-reports
+          warning-logs: true
       - name: Outputs
         if: always()
         run: |
