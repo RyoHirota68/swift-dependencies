@@ -7,7 +7,7 @@ permissions:
 jobs:
   mutation:
     runs-on: ubuntu-latest
-    container: swift:6.4
+    container: swift:6.3
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v5
@@ -26,11 +26,6 @@ jobs:
           package: .
           since: none
           time-limit: 100m
-          args: |
-            --skip-testing
-            DependenciesTests/BaseTestCaseTests
-            --skip-testing
-            DependenciesTests/DependencyTests/testExtendingLifetimeToChildModels
           artifact-name: xcmutate-reports
       - name: Outputs
         if: always()
