@@ -1,0 +1,36 @@
+name: xcmutate 0.23.0
+on:
+  workflow_dispatch:
+    inputs:
+      time-limit:
+        description: Time limit of the run
+        default: 100m
+permissions:
+  contents: read
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    container: swift:6.4
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: apt-get update && apt-get install -y --no-install-recommends curl
+      - name: The tests without the tool
+        run: |
+          swift --version
+          start=$(date +%s); swift test 2>&1 | tail -5; echo "swift test: $(( $(date +%s) - start ))s"
+      - name: xcmutate run (the action)
+        id: run
+        uses: RyoHirota68/xcmutate@v0.23.0
+        with:
+          package: .
+          since: none
+          time-limit: ${{ inputs.time-limit }}
+          artifact-name: xcmutate-reports
+      - name: Outputs
+        if: always()
+        run: |
+          echo "exit-code=${{ steps.run.outputs.exit-code }} score=${{ steps.run.outputs.score }} undetected=${{ steps.run.outputs.undetected }}"
