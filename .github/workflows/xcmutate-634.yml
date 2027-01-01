@@ -1,0 +1,63 @@
+name: xcmutate 0.23.0 vs main (#634)
+on:
+  workflow_dispatch:
+  push:
+    branches: [xcmutate-634]
+permissions:
+  contents: read
+jobs:
+  mutation-023:
+    runs-on: ubuntu-latest
+    container: swift:6.3
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: apt-get update && apt-get install -y --no-install-recommends curl
+      - name: The tests without the tool
+        run: |
+          swift --version
+          start=$(date +%s); swift test 2>&1 | tail -5; echo "swift test: $(( $(date +%s) - start ))s"
+      - name: xcmutate run (the action)
+        id: run
+        uses: RyoHirota68/xcmutate@v0.23.0
+        with:
+          package: .
+          since: none
+          time-limit: 100m
+          artifact-name: action-023-report
+          warning-logs: true
+      - name: Outputs
+        if: always()
+        run: |
+          echo "exit-code=${{ steps.run.outputs.exit-code }} score=${{ steps.run.outputs.score }} undetected=${{ steps.run.outputs.undetected }}"
+  mutation-main:
+    runs-on: ubuntu-latest
+    container: swift:6.3
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: apt-get update && apt-get install -y --no-install-recommends curl
+      - name: The tests without the tool
+        run: |
+          swift --version
+          start=$(date +%s); swift test 2>&1 | tail -5; echo "swift test: $(( $(date +%s) - start ))s"
+      - name: xcmutate run (the action)
+        id: run
+        uses: RyoHirota68/xcmutate@810250966db6f9b3a6de2c77650ece19acfe457f
+        with:
+          package: .
+          since: none
+          time-limit: 100m
+          artifact-name: action-main-report
+          version: source
+          warning-logs: true
+      - name: Outputs
+        if: always()
+        run: |
+          echo "exit-code=${{ steps.run.outputs.exit-code }} score=${{ steps.run.outputs.score }} undetected=${{ steps.run.outputs.undetected }}"
